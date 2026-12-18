@@ -1,0 +1,328 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head><link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#101510">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101510">
+<title>Rizal Musik</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #101510;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+  padding-bottom: 150px;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  color: #1ed760;
+  font-size: 25px;
+  font-weight: bold;
+}
+.profile {
+  background: #1ed760;
+  color: black;
+  border-radius: 50%;
+  padding: 12px;
+  font-weight: bold;
+}
+h2 {
+  margin-top: 30px;
+}
+.search {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  background: #263128;
+  color: white;
+  font-size: 15px;
+  margin-top: 20px;
+}
+button {
+  border: none;
+  cursor: pointer;
+}
+.add {
+  width: 100%;
+  background: #1ed760;
+  color: black;
+  padding: 15px;
+  border-radius: 12px;
+  font-weight: bold;
+  margin-top: 15px;
+}
+.song {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 5px;
+  border-bottom: 1px solid #29332b;
+}
+.cover {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  background: linear-gradient(135deg,#1ed760,#164d2a);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.info {
+  flex: 1;
+  min-width: 0;
+}
+.info strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.info small {
+  color: #aab5ab;
+}
+.play {
+  color: #1ed760;
+  background: none;
+  font-size: 23px;
+}
+.heart {
+  background: none;
+  color: white;
+  font-size: 20px;
+}
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #1c261e;
+  padding: 15px 20px 22px;
+  box-shadow: 0 -5px 20px #0008;
+}
+.now {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.now strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+audio {
+  width: 100%;
+  height: 35px;
+  margin-top: 8px;
+}
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+.tabs button {
+  background: #263128;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 20px;
+}
+.tabs button.active {
+  background: #1ed760;
+  color: black;
+}
+.empty {
+  color: #aab5ab;
+  text-align: center;
+  margin-top: 40px;
+  line-height: 1.7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">♫ RIZAL MUSIK</div>
+  <div class="profile">R</div>
+</header>
+
+<h2>Selamat datang 👋</h2>
+<p style="color:#aab5ab">Musikmu, duniamu.</p>
+
+<input class="search" id="search"
+placeholder="🔍 Cari lagu..."
+oninput="render()">
+
+<button class="add" onclick="document.getElementById('files').click()">
+＋ Tambahkan Musik MP3
+</button>
+
+<input type="file" id="files" accept="audio/*"
+multiple hidden onchange="addSongs(this.files)">
+
+<div class="tabs">
+  <button class="active" id="allTab" onclick="showTab('all')">Semua</button>
+  <button id="favTab" onclick="showTab('fav')">♥ Favorit</button>
+</div>
+
+<h3>Daftar Lagu</h3>
+<div id="list"></div>
+
+<div class="player">
+  <div class="now">
+    <strong id="current">Belum ada lagu diputar</strong>
+    <span style="color:#1ed760">♫</span>
+  </div>
+  <audio id="audio" controls></audio>
+</div>
+
+<script>
+let songs = [];
+let favorites = new Set();
+let current = -1;
+let tab = "all";
+
+const audio = document.getElementById("audio");
+
+function addSongs(files) {
+  for (const file of files) {
+    if (!file.type.startsWith("audio/")) continue;
+
+    songs.push({
+      name: file.name.replace(/\.[^/.]+$/, ""),
+      url: URL.createObjectURL(file)
+    });
+  }
+  render();
+}
+
+function playSong(index) {
+  if (!songs[index]) return;
+
+  current = index;
+  audio.src = songs[index].url;
+  document.getElementById("current").textContent =
+    songs[index].name;
+
+  audio.play();
+  render();
+}
+
+function showTab(value) {
+  tab = value;
+
+  document.getElementById("allTab")
+    .classList.toggle("active", value === "all");
+
+  document.getElementById("favTab")
+    .classList.toggle("active", value === "fav");
+
+  render();
+}
+
+function toggleFav(index) {
+  if (favorites.has(index)) {
+    favorites.delete(index);
+  } else {
+    favorites.add(index);
+  }
+  render();
+}
+
+function render() {
+  const list = document.getElementById("list");
+  const query = document.getElementById("search")
+    .value.toLowerCase();
+
+  list.innerHTML = "";
+
+  const filtered = songs
+    .map((song, index) => ({song, index}))
+    .filter(item =>
+      item.song.name.toLowerCase().includes(query)
+    )
+    .filter(item =>
+      tab === "all" || favorites.has(item.index)
+    );
+
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<div class="empty">Belum ada lagu di sini.<br>Tambahkan MP3 dari HP kamu 🎵</div>';
+    return;
+  }
+
+  filtered.forEach(({song, index}) => {
+    const item = document.createElement("div");
+    item.className = "song";
+
+    const cover = document.createElement("div");
+    cover.className = "cover";
+    cover.textContent = "♫";
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const title = document.createElement("strong");
+    title.textContent = song.name;
+
+    const subtitle = document.createElement("small");
+    subtitle.textContent = "Musik lokal";
+
+    info.append(title, subtitle);
+
+    const fav = document.createElement("button");
+    fav.className = "heart";
+    fav.textContent = favorites.has(index) ? "♥" : "♡";
+    fav.onclick = () => toggleFav(index);
+
+    const play = document.createElement("button");
+    play.className = "play";
+    play.textContent =
+      current === index && !audio.paused ? "Ⅱ" : "▶";
+    play.onclick = () => {
+      if (current === index && !audio.paused) {
+        audio.pause();
+      } else {
+        playSong(index);
+      }
+      render();
+    };
+
+    item.append(cover, info, fav, play);
+    list.appendChild(item);
+  });
+}
+
+audio.onplay = render;
+audio.onpause = render;
+
+audio.onended = () => {
+  if (songs.length > 0) {
+    playSong((current + 1) % songs.length);
+  }
+};
+
+render();
+</script><script
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .catch(error => console.log(error));
+  });
+}
+</script>
+
+</body>
+</html>
