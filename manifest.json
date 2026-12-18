@@ -3,7 +3,7 @@
   "name": "Rizal Musik",
   "short_name": "Rizal Musik",
   "description": "Aplikasi pemutar musik online dan offline",
-  "start_url": "./Index.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#101510",
