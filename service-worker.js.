@@ -3,7 +3,7 @@ const CACHE_NAME = "rizal-musik-v1";
 
 const FILES = [
   "./",
-  "./Index.html",
+  "./index.html"
   "./manifest.json"
 ];
 
